@@ -38,7 +38,8 @@ pipeline {
                     bat '''
                         mvn sonar:sonar ^
                         -Dsonar.projectKey=jenkins-maven-project ^
-                        -Dsonar.projectName=Jenkins-Maven-Project
+                        -Dsonar.projectName=Jenkins-Maven-Project ^
+                        -Dsonar.token=%SONAR_AUTH_TOKEN%
                     '''
                 }
             }
