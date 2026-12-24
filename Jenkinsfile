@@ -1,6 +1,9 @@
-
 pipeline {
     agent any
+
+    tools {
+        maven 'Maven3'
+    }
 
     options {
         skipDefaultCheckout(true)
@@ -35,10 +38,8 @@ pipeline {
 
         stage('Docker Image Tagging') {
             steps {
-                bat '''
-                    docker tag %DOCKER_IMAGE%:%IMAGE_TAG% ^
-                        %DOCKER_IMAGE%:latest
-                '''
+                echo 'Tagging Docker image...'
+                bat 'docker tag %DOCKER_IMAGE%:%IMAGE_TAG% %DOCKER_IMAGE%:latest'
             }
         }
 
@@ -52,10 +53,33 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
+                        @echo off
+                        echo Logging in to Docker Hub...
+                        powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$env:DOCKER_PASSWORD | docker login --username $env:DOCKER_USERNAME --password-stdin; exit $LASTEXITCODE"
+                        if errorlevel 1 exit /b 1
+
+                        echo.
+                        echo Pushing build-number image...
                         docker push %DOCKER_IMAGE%:%IMAGE_TAG%
+                        if errorlevel 1 (
+                            echo Build-number image push failed!
+                            docker logout
+                            exit /b 1
+                        )
+
+                        echo.
+                        echo Pushing latest image...
                         docker push %DOCKER_IMAGE%:latest
+                        if errorlevel 1 (
+                            echo Latest image push failed!
+                            docker logout
+                            exit /b 1
+                        )
+
+                        echo.
+                        echo Both images pushed successfully!
                         docker logout
+                        exit /b 0
                     '''
                 }
             }
@@ -72,3 +96,7 @@ pipeline {
         }
     }
 }
+```[cite: 1, 5]
+
+### Next Step
+Commit and push this updated `Jenkinsfile` to GitHub, then click **Build Now** in Jenkins. Just make sure your credential in **Manage Jenkins → Credentials** has the exact ID **`dockerhub-creds`** (since you changed it from `dockerhub-credentials`).
