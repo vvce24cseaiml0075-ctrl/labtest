@@ -96,7 +96,3 @@ pipeline {
         }
     }
 }
-```[cite: 1, 5]
-
-### Next Step
-Commit and push this updated `Jenkinsfile` to GitHub, then click **Build Now** in Jenkins. Just make sure your credential in **Manage Jenkins → Credentials** has the exact ID **`dockerhub-creds`** (since you changed it from `dockerhub-credentials`).
